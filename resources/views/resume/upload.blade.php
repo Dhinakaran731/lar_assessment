@@ -128,12 +128,7 @@
             </button>
         </form>
 
-        {{-- Help Text --}}
-        <div class="mt-6 pt-6 border-t border-gray-200">
-            <p class="text-xs text-gray-500 text-center">
-                Need help? <a href="{{ url('/contact') }}" class="text-blue-600 hover:text-blue-700 font-medium">Contact Support</a>
-            </p>
-        </div>
+
     </div>
 
     <script>

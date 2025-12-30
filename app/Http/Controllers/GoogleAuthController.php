@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Invitation;  // ✅ ADD THIS
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 use Exception;
@@ -33,6 +34,13 @@ class GoogleAuthController extends Controller
 
             Auth::login($user);
             request()->session()->regenerate();
+
+            // ✅ UPDATE INVITATION STATUS (NEW!)
+            Invitation::where('email', $user->email)
+                ->update([
+                    'logged_in' => true,
+                    'login_at' => now(),
+                ]);
 
             // ✅ Role-based redirect
             return $user->role === 'super_admin'

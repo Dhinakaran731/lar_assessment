@@ -57,7 +57,7 @@ class QuestionSeeder extends Seeder
             $question = Question::create([
                 'question' => $qData['question'],
                 'type' => 'mcq',
-                'hint' => 'Think ' . $qData['skill'],
+ 
                 'skill' => $qData['skill']
             ]);
             

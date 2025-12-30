@@ -5,6 +5,9 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\ResumeController;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Imports\QuestionsImport;
 
 /*
 |--------------------------------------------------------------------------
@@ -57,18 +60,31 @@ Route::middleware(['auth', 'nocache'])->group(function () {
         
 
 });
-
 /*
-
 |--------------------------------------------------------------------------
-| Admin Routes
+| ADMIN ROUTES (Protected)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'admin', 'nocache'])->group(function () {
-    Route::get('/admin/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
-});
+Route::middleware(['auth', 'admin', 'nocache'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::view('/users', 'admin.users')->name('users.index');
+        
+        // QUESTIONS
+        Route::get('/questions/upload', [DashboardController::class, 'uploadQuestionsForm'])->name('questions.upload.form');
+        Route::post('/questions/upload', [DashboardController::class, 'uploadQuestions'])->name('questions.upload');
+        Route::get('/questions/sample-csv', [DashboardController::class, 'downloadSampleCsv'])->name('questions.sample');
+        
+        // INVITATIONS - FIXED!
+        Route::view('/invitations', 'admin.invitations')->name('invitations.index');
+        Route::post('/invitations/single', [DashboardController::class, 'inviteSingle'])->name('invitations.single');
+        Route::post('/invitations/bulk', [DashboardController::class, 'inviteBulk'])->name('invitations.bulk');
+        Route::post('/invitations/send-single', [DashboardController::class, 'inviteSingle'])->name('invitations.send-single');
+        Route::get('/invitations', [DashboardController::class, 'invitations'])->name('admin.invitations.index'); // ✅ EXTRA
+    });
 
 /*
 |--------------------------------------------------------------------------

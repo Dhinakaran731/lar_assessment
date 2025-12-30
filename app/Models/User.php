@@ -47,7 +47,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-
+public function assessments()
+{
+    return $this->hasMany(Assessment::class);  // Laravel auto-guesses foreign key
+}
     public function resume()
     {
         return $this->hasOne(Resume::class)->latestOfMany();
