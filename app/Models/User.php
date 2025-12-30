@@ -55,4 +55,9 @@ public function assessments()
     {
         return $this->hasOne(Resume::class)->latestOfMany();
     }
+
+     public function resumes()
+    {
+        return $this->hasMany(Resume::class);
+    }
 }

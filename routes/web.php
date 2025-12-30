@@ -83,7 +83,12 @@ Route::middleware(['auth', 'admin', 'nocache'])
         Route::post('/invitations/single', [DashboardController::class, 'inviteSingle'])->name('invitations.single');
         Route::post('/invitations/bulk', [DashboardController::class, 'inviteBulk'])->name('invitations.bulk');
         Route::post('/invitations/send-single', [DashboardController::class, 'inviteSingle'])->name('invitations.send-single');
-        Route::get('/invitations', [DashboardController::class, 'invitations'])->name('admin.invitations.index'); // ✅ EXTRA
+        Route::get('/invitations', [DashboardController::class, 'invitations'])->name('admin.invitations.index');
+
+        Route::get('/admin/users', [DashboardController::class, 'users'])->name('admin.users');
+        Route::get('/admin/users/{user}/resume/pdf', [DashboardController::class, 'downloadResumePdf'])->name('admin.resume.pdf');
+        Route::get('/admin/users/{user}/assessments', [DashboardController::class, 'userAssessments'])->name('admin.user.assessments');
+
     });
 
 /*

@@ -28,19 +28,6 @@
             
 
             $assessment = Assessment::where('is_active', true)->firstOrFail();
-
-            $completedAssessment = UserAssessment::where('user_id', Auth::id())
-                ->where('assessment_id', $assessment->id)
-                ->where('is_completed', true)
-                ->first();
-                
-            if ($completedAssessment) {
-                return view('assessment.already-completed', [
-                    'userAssessment' => $completedAssessment,
-                    'assessment' => $assessment,
-                    'score' => $completedAssessment->score ?? 0
-                ]);
-            }
              
             // ✅ REQUIRE RESUME FIRST
             $userResume = Resume::where('user_id', Auth::id())->latest()->first();
@@ -49,9 +36,6 @@
                 return redirect()->route('resume.upload')
                     ->with('error', 'Resume does not meet assessment criteria.');
             }
-
-
-
             
             // ✅ CHECK FOR EXISTING INCOMPLETE ASSESSMENT
             $userAssessment = UserAssessment::where('user_id', Auth::id())
@@ -59,7 +43,6 @@
                 ->where('is_completed', false)
                 ->orderBy('started_at', 'asc')
                 ->first();
-
             
             // ✅ IF EXISTS, CHECK IF TIME EXPIRED
             if ($userAssessment) {

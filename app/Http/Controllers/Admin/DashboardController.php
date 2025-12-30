@@ -5,8 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Question;
-use App\Models\Option;
-use App\Models\Assessment;  // Add if exists
+use App\Models\Option;  // Add if exists
 use App\Models\Resume;      // Add if exists
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,34 +13,32 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Barryvdh\DomPDF\Facade\Pdf;  
 use App\Models\Invitation;
-use ZipArchive;
 
 class DashboardController extends Controller
 {
     /* ================= DASHBOARD ================= */
     public function index()
 {   
-     $recent_users = User::where('role', 'user')
-        ->leftJoin('user_assessments', 'users.id', '=', 'user_assessments.user_id')
-        ->leftJoin('resumes', 'users.id', '=', 'resumes.user_id')
-        ->select(
-            'users.id', 
-            'users.name', 
-            DB::raw('MAX(user_assessments.score) as avg_ai_score'),  // Latest score
-            DB::raw('MAX(resumes.id) as resume_path'),
-            DB::raw('GROUP_CONCAT(DISTINCT users.email) as email')  // Single email
-        )
-        ->where('users.role', 'user')
-        ->groupBy('users.id', 'users.name')  // ✅ GROUP BY USER
-        ->orderByDesc('users.created_at')
-        ->limit(10)
-        ->get()
-        ->map(function ($u) {
-            $u->email = $u->email;  // From GROUP_CONCAT
-            $u->avg_ai_score = $u->avg_ai_score ?? null;
-            $u->resume_path = $u->resume_path ? true : false;
-            return $u;
-        });
+$recent_users = User::where('role', 'user')
+    ->leftJoin('user_assessments', 'users.id', '=', 'user_assessments.user_id')
+    ->leftJoin('resumes', 'users.id', '=', 'resumes.user_id')
+    ->select(
+        'users.id', 
+        'users.name', 
+        'users.email',
+        DB::raw('AVG(COALESCE(user_assessments.score, 0)) as avg_score'),  // ✅ FIXED
+        DB::raw('MAX(resumes.id) as resume_path')
+    )
+    ->groupBy('users.id', 'users.name', 'users.email')
+    ->orderByDesc('users.created_at')
+    ->limit(10)
+    ->get()
+    ->map(function ($u) {
+        $u->avg_score = number_format($u->avg_score ?? 0, 1);  // ✅ 2.5 format
+        $u->status = $u->resume_path ? 'Resume OK' : 'Pending';
+        return $u;
+    });
+
 
     $users = User::where('role', 'user')
         ->leftJoin('user_assessments', 'users.id', '=', 'user_assessments.user_id')
@@ -67,7 +64,6 @@ class DashboardController extends Controller
             } else {
                 $u->status_label = 'Completed';
             }
-
             $u->percentage = $u->score ?? 0;
             $u->question_count = 0;
             $u->resume_uploaded = !empty($u->resume_uploaded);
@@ -205,8 +201,29 @@ public function uploadQuestionsForm()
 {
     return view('admin.upload'); // <-- your Blade file
 }
-
-
+   /* ================= RESUME PDF DOWNLOAD ================= */
+public function downloadResumePdf(User $user)
+{
+    // Get LATEST parsed resume data
+    $resume = Resume::where('user_id', $user->id)
+        ->latest('created_at')  // ✅ LATEST RESUME ONLY
+        ->first();
+    
+    if (!$resume || !$resume->parsed_data) {
+        return back()->with('error', 'Latest resume not found');
+    }
+    
+    // Parse JSON
+    $data = json_decode($resume->parsed_data, true);
+    
+    // Generate PDF from blade
+    $pdf = Pdf::loadView('admin.resume-pdf', [
+        'user' => $user,
+        'resume' => $data
+    ])->setPaper('a4', 'portrait');
+    
+    return $pdf->download('Resume_' . str_replace(' ', '_', $user->name) . '_' . $resume->id . '.pdf');
+}
 
     /* ================= INVITES ================= */
     // DashboardController.php - REPLACE inviteSingle & inviteBulk
