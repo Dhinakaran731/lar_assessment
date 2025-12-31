@@ -60,4 +60,9 @@ public function assessments()
     {
         return $this->hasMany(Resume::class);
     }
+
+    public function userAssessments()
+    {
+        return $this->hasMany(UserAssessment::class);
+    }
 }

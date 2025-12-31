@@ -16,10 +16,10 @@
             $assessment = Assessment::where('is_active', true)->firstOrFail();
             $userResume = Resume::where('user_id', Auth::id())->latest()->first();
             
-            if (!$userResume || !$userResume->is_valid || $userResume->skill_score < $userResume->threshold_score) {
-                return redirect()->route('resume.upload')
-                    ->with('error', 'Resume does not meet assessment criteria.');
-            }
+                if (!$userResume || !$userResume->is_valid || $userResume->skill_score < $userResume->threshold_score) {
+                    return redirect()->route('resume.upload')
+                        ->with('error', 'Resume does not meet assessment criteria.');
+                }
             
             return view('assessment.instructions', compact('assessment'));
         }
@@ -28,7 +28,11 @@
             
 
             $assessment = Assessment::where('is_active', true)->firstOrFail();
-             
+            // ✅ CHECK IF USER HAS COMPLETED THIS ASSESSMENT BEFORE
+
+
+
+            
             // ✅ REQUIRE RESUME FIRST
             $userResume = Resume::where('user_id', Auth::id())->latest()->first();
             
@@ -50,7 +54,6 @@
                 $timeLeft = (int) max(0, $userAssessment->total_duration_seconds - $elapsed);
 
 
-
                 
                 // If time expired, complete it and redirect to results
                 if ($timeLeft <= 0) {
@@ -64,7 +67,17 @@
                         ->with('info', 'Your previous assessment has expired.');
                 }
             }
-            
+                        $hasCompleted = UserAssessment::where('user_id', Auth::id())
+                ->where('assessment_id', $assessment->id)
+                ->where('is_completed', true)
+                ->exists();
+
+            // If no active attempt but at least one completed → show dull/complete page
+            if ($hasCompleted && !$userAssessment) {
+                return view('assessment.alreadycompleted', [
+                    'assessment' => $assessment,
+                ]);
+            }
             // ✅ CREATE NEW ASSESSMENT IF NONE EXISTS
             if (!$userAssessment) {
                 // Safe JSON decode for skills

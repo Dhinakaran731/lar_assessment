@@ -196,7 +196,18 @@ public function uploadQuestions(Request $request)
         ]);
     }
 }
-
+public function users()
+{
+    $users = User::where('role', 'user')
+        ->with(['resumes', 'userAssessments'])
+        ->latest()
+        ->paginate(20);
+    
+    return view('admin.users', [
+        'users' => $users,
+        'total_users' => User::where('role', 'user')->count()
+    ]);
+}
 public function uploadQuestionsForm()
 {
     return view('admin.upload'); // <-- your Blade file
@@ -204,23 +215,29 @@ public function uploadQuestionsForm()
    /* ================= RESUME PDF DOWNLOAD ================= */
 public function downloadResumePdf(User $user)
 {
-    // Get LATEST parsed resume data
     $resume = Resume::where('user_id', $user->id)
-        ->latest('created_at')  // ✅ LATEST RESUME ONLY
+        ->latest('created_at')
         ->first();
     
-    if (!$resume || !$resume->parsed_data) {
+    if (!$resume || empty($resume->parsed_text)) {
         return back()->with('error', 'Latest resume not found');
     }
     
-    // Parse JSON
-    $data = json_decode($resume->parsed_data, true);
+    // ✅ CLEAN DATA - No assumptions
+    $data = [
+        'name' => $user->name,
+        'email' => $user->email,
+        'parsed_text' => $resume->parsed_text,
+        'matched_skills' => json_decode($resume->matched_skills ?? '[]', true) ?? [],
+        'skill_score' => $resume->skill_score ?? 0,
+        'threshold_score' => $resume->threshold_score ?? 50,
+        'is_valid' => $resume->is_valid ?? 0
+    ];
     
-    // Generate PDF from blade
     $pdf = Pdf::loadView('admin.resume-pdf', [
         'user' => $user,
         'resume' => $data
-    ])->setPaper('a4', 'portrait');
+    ]);
     
     return $pdf->download('Resume_' . str_replace(' ', '_', $user->name) . '_' . $resume->id . '.pdf');
 }

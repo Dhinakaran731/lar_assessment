@@ -77,19 +77,21 @@ Route::middleware(['auth', 'admin', 'nocache'])
         Route::get('/questions/upload', [DashboardController::class, 'uploadQuestionsForm'])->name('questions.upload.form');
         Route::post('/questions/upload', [DashboardController::class, 'uploadQuestions'])->name('questions.upload');
         Route::get('/questions/sample-csv', [DashboardController::class, 'downloadSampleCsv'])->name('questions.sample');
-        
+  
+
         // INVITATIONS - FIXED!
         Route::view('/invitations', 'admin.invitations')->name('invitations.index');
         Route::post('/invitations/single', [DashboardController::class, 'inviteSingle'])->name('invitations.single');
         Route::post('/invitations/bulk', [DashboardController::class, 'inviteBulk'])->name('invitations.bulk');
         Route::post('/invitations/send-single', [DashboardController::class, 'inviteSingle'])->name('invitations.send-single');
         Route::get('/invitations', [DashboardController::class, 'invitations'])->name('admin.invitations.index');
+        Route::get('/invitations/sample', [DashboardController::class, 'downloadInvitationSample'])->name('invitations.sample');
 
-        Route::get('/admin/users', [DashboardController::class, 'users'])->name('admin.users');
-        Route::get('/admin/users/{user}/resume/pdf', [DashboardController::class, 'downloadResumePdf'])->name('admin.resume.pdf');
-        Route::get('/admin/users/{user}/assessments', [DashboardController::class, 'userAssessments'])->name('admin.user.assessments');
+        Route::get('/users', [DashboardController::class, 'users'])->name('users');
+        Route::get('/users/{user}/resume/pdf', [DashboardController::class, 'downloadResumePdf'])->name('resume.pdf');
+        Route::get('/users/{user}/assessments', [DashboardController::class, 'userAssessments'])->name('user.assessments');
+});
 
-    });
 
 /*
 |--------------------------------------------------------------------------

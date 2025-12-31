@@ -52,8 +52,8 @@ class ResumeController extends Controller
             'parsed_text' => $text,
             'matched_skills' => json_encode($result['skills']),
             'skill_score' => $result['score'],
-            'threshold_score' => 50,  // Admin configurable (Day 5)
-            'is_valid' => $result['score'] >= 50,
+            'threshold_score' => 100, // Admin configurable (Day 5)
+            'is_valid' => $result['score'] >= 100
         ]);
 
         return redirect()->route('resume.status', $resume);
